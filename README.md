@@ -38,34 +38,34 @@ produce reports. Users sign in through Keycloak and get one of two roles (`manag
 
 ### Services
 
-| Service | Owns | Database | Stack |
-| --- | --- | --- | --- |
-| `auth-service` (`backend/services/KeycloakAuthService`) | Nothing; wraps Keycloak sign-in and user admin | none (Keycloak's own `keycloak_db`) | .NET 10 |
-| `product-service` | Products | `product_db` | .NET 10, EF Core, Npgsql |
-| `inventory-service` | Stock, locations, movements, outbox | `inventory_db` | .NET 10 |
-| `supplier-service` | Suppliers, supplier-product links | `supplier_db` | .NET 10 |
-| `procurement-service` | Purchase orders, goods receipts | `procurement_db` | Spring Boot (Java 21, Gradle, Flyway migration in `src/main/resources/db/migration`) |
-| `notification-service` | Low-stock alerts | `notification_db` | .NET 10 |
-| `reporting-service` | Nothing; builds reports and CSV exports on request | none | .NET 10 |
-| `gateway` | Serves the dashboard and routes `/api/*` | none | nginx (`gateway/nginx.conf`) |
-| frontend (`frontend/`) | The dashboard UI | none | React 19, TypeScript 5.8, Vite 6, React Router 7 |
+| Service                                                 | Owns                                               | Database                            | Stack                                                                                |
+| ------------------------------------------------------- | -------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------ |
+| `auth-service` (`backend/services/KeycloakAuthService`) | Nothing; wraps Keycloak sign-in and user admin     | none (Keycloak's own `keycloak_db`) | .NET 10                                                                              |
+| `product-service`                                       | Products                                           | `product_db`                        | .NET 10, EF Core, Npgsql                                                             |
+| `inventory-service`                                     | Stock, locations, movements, outbox                | `inventory_db`                      | .NET 10                                                                              |
+| `supplier-service`                                      | Suppliers, supplier-product links                  | `supplier_db`                       | .NET 10                                                                              |
+| `procurement-service`                                   | Purchase orders, goods receipts                    | `procurement_db`                    | Spring Boot (Java 21, Gradle, Flyway migration in `src/main/resources/db/migration`) |
+| `notification-service`                                  | Low-stock alerts                                   | `notification_db`                   | .NET 10                                                                              |
+| `reporting-service`                                     | Nothing; builds reports and CSV exports on request | none                                | .NET 10                                                                              |
+| `gateway`                                               | Serves the dashboard and routes `/api/*`           | none                                | nginx (`gateway/nginx.conf`)                                                         |
+| frontend (`frontend/`)                                  | The dashboard UI                                   | none                                | React 19, TypeScript 5.8, Vite 6, React Router 7                                     |
 
 Every service listens on port 8080 and exposes `/health` (the Kubernetes probes use it). The .NET
 services also expose `/metrics` for Prometheus.
 
 ### Infrastructure components
 
-| Component | Responsibility | Where it is defined |
-| --- | --- | --- |
-| Traefik | Ingress controller; the only entry into the cluster | `deploy/kubernetes/helm/traefik` |
-| PostgreSQL | One server, one database and one login role per service | `deploy/kubernetes/helm/postgresql` |
-| RabbitMQ | Event bus (inventory publishes, notification consumes) | `deploy/kubernetes/helm/rabbitmq` |
-| Keycloak | Identity provider, realm `inventory-realm` | `deploy/kubernetes/helm/keycloak` + Ansible role |
-| Argo CD | Continuous delivery of the application manifests | `deploy/kubernetes/helm/argocd`, `deploy/argocd/application.yaml` |
-| Jenkins | Builds images and updates image tags in Git | `deploy/kubernetes/helm/jenkins`, `ci/Jenkinsfile` |
-| Prometheus, Grafana, Alertmanager | Metrics, dashboards, alerts | `deploy/kubernetes/helm/monitoring` |
-| Ansible | Creates databases/roles and the Keycloak realm, clients, roles and users | `ansible/` |
-| Terraform | AWS VPC and EKS (not used by the local cluster) | `terraform/` |
+| Component                         | Responsibility                                                           | Where it is defined                                               |
+| --------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Traefik                           | Ingress controller; the only entry into the cluster                      | `deploy/kubernetes/helm/traefik`                                  |
+| PostgreSQL                        | One server, one database and one login role per service                  | `deploy/kubernetes/helm/postgresql`                               |
+| RabbitMQ                          | Event bus (inventory publishes, notification consumes)                   | `deploy/kubernetes/helm/rabbitmq`                                 |
+| Keycloak                          | Identity provider, realm `inventory-realm`                               | `deploy/kubernetes/helm/keycloak` + Ansible role                  |
+| Argo CD                           | Continuous delivery of the application manifests                         | `deploy/kubernetes/helm/argocd`, `deploy/argocd/application.yaml` |
+| Jenkins                           | Builds images and updates image tags in Git                              | `deploy/kubernetes/helm/jenkins`, `ci/Jenkinsfile`                |
+| Prometheus, Grafana, Alertmanager | Metrics, dashboards, alerts                                              | `deploy/kubernetes/helm/monitoring`                               |
+| Ansible                           | Creates databases/roles and the Keycloak realm, clients, roles and users | `ansible/`                                                        |
+| Terraform                         | AWS VPC and EKS (not used by the local cluster)                          | `terraform/`                                                      |
 
 ### Technology summary
 
@@ -83,12 +83,12 @@ Ansible, Terraform, GNU Make.
 
 ### Branches found
 
-| Branch | What the history shows |
-| --- | --- |
-| `infra` | The branch this README describes. Work is merged into it by pull request (`Merge pull request #14/#15/#16`). The Argo CD `Application` and `deploy/kubernetes/README.md` track it. |
-| `backup-shal` | Mohamed's working branch. Merged into and out of `infra` several times. The Jenkins job and `ci/Jenkinsfile` currently point at this branch (see [Known issues](#14-known-issues-and-inconsistencies)). |
-| `final`, `vlast-infra`, `v2-infra`, `potential-general-backup` | Feature or backup branches. `vlast-infra` and `final` were merged into `infra` by PR #15 and #16. |
-| `main` | A single "first commit". It does **not** contain `deploy/`, `ci/` or the Makefile. Do not point Argo CD at it. |
+| Branch                                                         | What the history shows                                                                                                                                                                                  |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `infra`                                                        | The branch this README describes. Work is merged into it by pull request (`Merge pull request #14/#15/#16`). The Argo CD `Application` and `deploy/kubernetes/README.md` track it.                      |
+| `backup-shal`                                                  | Mohamed's working branch. Merged into and out of `infra` several times. The Jenkins job and `ci/Jenkinsfile` currently point at this branch (see [Known issues](#14-known-issues-and-inconsistencies)). |
+| `final`, `vlast-infra`, `v2-infra`, `potential-general-backup` | Feature or backup branches. `vlast-infra` and `final` were merged into `infra` by PR #15 and #16.                                                                                                       |
+| `main`                                                         | A single "first commit". It does **not** contain `deploy/`, `ci/` or the Makefile. Do not point Argo CD at it.                                                                                          |
 
 There are no tags.
 
@@ -152,13 +152,13 @@ turns upstream failures into JSON errors. Services validate the Keycloak JWT the
 
 ### Kubernetes
 
-| Namespace | Contents |
-| --- | --- |
-| `services` | The seven application Deployments and Services plus `gateway`; the gateway Ingress |
-| `infra` | PostgreSQL, RabbitMQ, Keycloak, Jenkins (and their Ingresses) |
-| `argocd` | Argo CD |
-| `monitoring` | Prometheus, Grafana, Alertmanager |
-| `traefik` | Traefik |
+| Namespace    | Contents                                                                           |
+| ------------ | ---------------------------------------------------------------------------------- |
+| `services`   | The seven application Deployments and Services plus `gateway`; the gateway Ingress |
+| `infra`      | PostgreSQL, RabbitMQ, Keycloak, Jenkins (and their Ingresses)                      |
+| `argocd`     | Argo CD                                                                            |
+| `monitoring` | Prometheus, Grafana, Alertmanager                                                  |
+| `traefik`    | Traefik                                                                            |
 
 Application Deployments are one replica each, image `mmshalll/depi-gb:<service>-<commit hash>` from Docker
 Hub, with `/health` probes.
@@ -214,25 +214,25 @@ node cannot run on native Windows (use WSL, Linux, or the Docker image approach 
 
 ### Mandatory
 
-| Tool | Version / note |
-| --- | --- |
-| Docker (Desktop or Engine) | Runs kind and Compose. Give it at least about 8 GB RAM for the full Kubernetes stack |
-| kind | Any recent release; creates the local cluster. The node ran Kubernetes 1.37 in testing; the Traefik chart needs 1.30+ |
-| kubectl | Matching the cluster |
-| Helm | 3 or 4 |
-| GNU Make and bash | The deployment targets are Makefile-driven |
-| Python 3 with PyYAML | Required by `make check-tools` and the verify/check scripts |
-| Ansible | `ansible-playbook`, `ansible-galaxy`, plus collections from `ansible/collections/requirements.yml` (`community.postgresql` 5.1.3, `middleware_automation.keycloak` 3.0.0) and a Python PostgreSQL driver (`psycopg2` or `psycopg` 3) on the controller |
-| Ansible Vault password | You need it to run the database and Keycloak playbooks (`ansible/vault/*.yml` are encrypted) |
+| Tool                       | Version / note                                                                                                                                                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Docker (Desktop or Engine) | Runs kind and Compose. Give it at least about 8 GB RAM for the full Kubernetes stack                                                                                                                                                                   |
+| kind                       | Any recent release; creates the local cluster. The node ran Kubernetes 1.37 in testing; the Traefik chart needs 1.30+                                                                                                                                  |
+| kubectl                    | Matching the cluster                                                                                                                                                                                                                                   |
+| Helm                       | 3 or 4                                                                                                                                                                                                                                                 |
+| GNU Make and bash          | The deployment targets are Makefile-driven                                                                                                                                                                                                             |
+| Python 3 with PyYAML       | Required by `make check-tools` and the verify/check scripts                                                                                                                                                                                            |
+| Ansible                    | `ansible-playbook`, `ansible-galaxy`, plus collections from `ansible/collections/requirements.yml` (`community.postgresql` 5.1.3, `middleware_automation.keycloak` 3.0.0) and a Python PostgreSQL driver (`psycopg2` or `psycopg` 3) on the controller |
+| Ansible Vault password     | You need it to run the database and Keycloak playbooks (`ansible/vault/*.yml` are encrypted)                                                                                                                                                           |
 
 ### Optional
 
-| Tool | Used for |
-| --- | --- |
-| `ansible-lint` | `make check-ansible-lint` |
-| Terraform 1.5+ and AWS CLI | The AWS stack in `terraform/` |
-| .NET SDK 10, JDK 21, Node.js (for the `frontend/` Vite build) | Building and testing outside containers |
-| `htpasswd`-capable tooling | `make monitoring-basic-auth` writes the monitoring BasicAuth file |
+| Tool                                                          | Used for                                                          |
+| ------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `ansible-lint`                                                | `make check-ansible-lint`                                         |
+| Terraform 1.5+ and AWS CLI                                    | The AWS stack in `terraform/`                                     |
+| .NET SDK 10, JDK 21, Node.js (for the `frontend/` Vite build) | Building and testing outside containers                           |
+| `htpasswd`-capable tooling                                    | `make monitoring-basic-auth` writes the monitoring BasicAuth file |
 
 ### Create the local cluster
 
@@ -251,12 +251,12 @@ The default StorageClass must be named `standard` (kind provides it). PostgreSQL
 
 The committed Ingress hosts on this branch are:
 
-| Host | Service |
-| --- | --- |
-| `app.local` | Dashboard and API (gateway) |
-| `keycloak.local`, `rabbitmq.local`, `jenkins.local` | Infrastructure UIs |
-| `grafana.local`, `prometheus.local`, `alertmanager.local` | Monitoring UIs |
-| `argocd.localhost` | Argo CD |
+| Host                                                      | Service                     |
+| --------------------------------------------------------- | --------------------------- |
+| `app.local`                                               | Dashboard and API (gateway) |
+| `keycloak.local`, `rabbitmq.local`, `jenkins.local`       | Infrastructure UIs          |
+| `grafana.local`, `prometheus.local`, `alertmanager.local` | Monitoring UIs              |
+| `argocd.localhost`                                        | Argo CD                     |
 
 Add the `.local` names to your hosts file, pointing at `127.0.0.1` for kind
 (`C:\Windows\System32\drivers\etc\hosts` or `/etc/hosts`):
@@ -294,35 +294,35 @@ cluster, add cert-manager or a real certificate and `tls:` blocks to the Ingress
 
 ### Where configuration lives
 
-| File or folder | Purpose |
-| --- | --- |
-| `.env.example` | Template for Docker Compose; copy to `.env` (git-ignored) |
-| `deploy/kubernetes/resources/environments/local.yaml` | Host names and scheme for the local environment |
-| `deploy/kubernetes/resources/configs/infra-configmap.yaml` | ConfigMap `infra-configmap` (database/role names, hosts) |
-| `deploy/kubernetes/resources/configs/services-configmap.yaml` | ConfigMap `services-configmap` (service URLs, `KEYCLOAK_ISSUER`, RabbitMQ host) |
-| `deploy/kubernetes/resources/namespaces/` | The five namespaces |
-| `deploy/kubernetes/helm/<chart>/values-k8s.yaml` | Project overrides for each chart. `values.yaml` next to it is the unmodified upstream default; do not copy defaults into the override |
-| `ansible/inventory/<env>/group_vars/` | Ansible variables (`development`, `production`) |
-| `ansible/vault/database.yml`, `keycloak.yml` | Encrypted credentials for the playbooks |
-| `gateway/nginx.conf` | Gateway routing and limits |
+| File or folder                                                | Purpose                                                                                                                               |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `.env.example`                                                | Template for Docker Compose; copy to `.env` (git-ignored)                                                                             |
+| `deploy/kubernetes/resources/environments/local.yaml`         | Host names and scheme for the local environment                                                                                       |
+| `deploy/kubernetes/resources/configs/infra-configmap.yaml`    | ConfigMap `infra-configmap` (database/role names, hosts)                                                                              |
+| `deploy/kubernetes/resources/configs/services-configmap.yaml` | ConfigMap `services-configmap` (service URLs, `KEYCLOAK_ISSUER`, RabbitMQ host)                                                       |
+| `deploy/kubernetes/resources/namespaces/`                     | The five namespaces                                                                                                                   |
+| `deploy/kubernetes/helm/<chart>/values-k8s.yaml`              | Project overrides for each chart. `values.yaml` next to it is the unmodified upstream default; do not copy defaults into the override |
+| `ansible/inventory/<env>/group_vars/`                         | Ansible variables (`development`, `production`)                                                                                       |
+| `ansible/vault/database.yml`, `keycloak.yml`                  | Encrypted credentials for the playbooks                                                                                               |
+| `gateway/nginx.conf`                                          | Gateway routing and limits                                                                                                            |
 
 ### Secrets
 
 Real secret files are git-ignored (`.gitignore` ignores `.env`, `.env.*` and the real secret manifests). Create them from
 the `*.example.yaml` templates in `deploy/kubernetes/resources/secrets/`:
 
-| Secret | Namespace | Template | Keys |
-| --- | --- | --- | --- |
-| `postgresql-secret` | `infra` | `postgresql-secret.example.yaml` | `postgres-password`, one `<service>-db-password` per database |
-| `rabbitmq-secret` | `infra` | `rabbitmq-secret.example.yaml` | `password`, `erlang-cookie` |
-| `keycloak-secret` | `infra` | `keycloak-secret.example.yaml` | `admin-password`, `database-password` |
-| `jenkins-admin-secret` | `infra` | `jenkins-admin-secret.example.yaml` | `jenkins-admin-user`, `jenkins-admin-password` |
-| `services-secrets` | `services` | `services-secrets.example.yaml` | Per-service DB passwords, `RABBITMQ_USER`, `RABBITMQ_PASSWORD` |
-| `keycloak-client-secrets` | `services` | none (generated) | `KEYCLOAK_CLIENT_SECRET`, `KEYCLOAK_ADMIN_CLIENT_SECRET`; written by the Ansible `keycloak` role. Never create it by hand |
-| `dockerhub-credentials` | `infra` | `dockerhub-credentials.example.yaml` | Docker Hub login for Kaniko (`auth` = base64 of `user:token`) |
-| `jenkins-github-secret` | `infra` | `jenkins-github-secret.example.yaml` | GitHub user and token with write access (Jenkins pushes tags) |
-| `alertmanager-telegram-secret` | `monitoring` | `alertmanager-telegram-secret.example.yaml` | `bot-token`, `chat-id` |
-| `traefik-local-tls` | `traefik` | `traefik-local-tls.example.yaml` | `tls.crt`, `tls.key` (optional) |
+| Secret                         | Namespace    | Template                                    | Keys                                                                                                                      |
+| ------------------------------ | ------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `postgresql-secret`            | `infra`      | `postgresql-secret.example.yaml`            | `postgres-password`, one `<service>-db-password` per database                                                             |
+| `rabbitmq-secret`              | `infra`      | `rabbitmq-secret.example.yaml`              | `password`, `erlang-cookie`                                                                                               |
+| `keycloak-secret`              | `infra`      | `keycloak-secret.example.yaml`              | `admin-password`, `database-password`                                                                                     |
+| `jenkins-admin-secret`         | `infra`      | `jenkins-admin-secret.example.yaml`         | `jenkins-admin-user`, `jenkins-admin-password`                                                                            |
+| `services-secrets`             | `services`   | `services-secrets.example.yaml`             | Per-service DB passwords, `RABBITMQ_USER`, `RABBITMQ_PASSWORD`                                                            |
+| `keycloak-client-secrets`      | `services`   | none (generated)                            | `KEYCLOAK_CLIENT_SECRET`, `KEYCLOAK_ADMIN_CLIENT_SECRET`; written by the Ansible `keycloak` role. Never create it by hand |
+| `dockerhub-credentials`        | `infra`      | `dockerhub-credentials.example.yaml`        | Docker Hub login for Kaniko (`auth` = base64 of `user:token`)                                                             |
+| `jenkins-github-secret`        | `infra`      | `jenkins-github-secret.example.yaml`        | GitHub user and token with write access (Jenkins pushes tags)                                                             |
+| `alertmanager-telegram-secret` | `monitoring` | `alertmanager-telegram-secret.example.yaml` | `bot-token`, `chat-id`                                                                                                    |
+| `traefik-local-tls`            | `traefik`    | `traefik-local-tls.example.yaml`            | `tls.crt`, `tls.key` (optional)                                                                                           |
 
 Rules that matter:
 
@@ -366,19 +366,21 @@ application manifests directly (Argo CD is optional).
    make check-manifests   # kubectl client-side validation
    ```
 6. **Deploy everything the application needs:**
+
    ```bash
    make deploy-all
    ```
+
    This is exactly: `make prep`, `deploy-traefik`, `deploy-db`, `deploy-rabbitmq`, `deploy-keycloak`,
    `deploy-platform`, then `make verify`. In order:
 
-   | Target | What it does |
-   | --- | --- |
-   | `make prep` | Namespaces, Secrets, ConfigMaps, preflight checks |
-   | `make deploy-traefik` | Traefik Helm release and IngressClass |
-   | `make deploy-db` | PostgreSQL Helm release, then the Ansible `postgres` role (via a temporary port-forward) creates databases and roles |
-   | `make deploy-rabbitmq` | RabbitMQ and its management Ingress |
-   | `make deploy-keycloak` | Keycloak, then the Ansible `keycloak` role creates `inventory-realm`, clients, roles, and writes `keycloak-client-secrets` |
+   | Target                 | What it does                                                                                                                      |
+   | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+   | `make prep`            | Namespaces, Secrets, ConfigMaps, preflight checks                                                                                 |
+   | `make deploy-traefik`  | Traefik Helm release and IngressClass                                                                                             |
+   | `make deploy-db`       | PostgreSQL Helm release, then the Ansible `postgres` role (via a temporary port-forward) creates databases and roles              |
+   | `make deploy-rabbitmq` | RabbitMQ and its management Ingress                                                                                               |
+   | `make deploy-keycloak` | Keycloak, then the Ansible `keycloak` role creates `inventory-realm`, clients, roles, and writes `keycloak-client-secrets`        |
    | `make deploy-platform` | Backend services, gateway/frontend, application Ingress (`deploy-backend`, `deploy-gateway`, `deploy-frontend`, `deploy-ingress`) |
 
 7. **Optional components** (never part of `deploy-all`):
@@ -471,11 +473,11 @@ Keycloak realm `inventory-realm` is created by the Ansible `keycloak` role (`ans
 with `inventory-client`, `inventory-admin-client`, an audience mapper, the realm roles, and a system admin
 user (`keycloak_system_admin_username` in the role defaults). Create your own application users as described below. The Helm chart itself only bootstraps the master-realm admin.
 
-| Role | View products, inventory, suppliers, reports, alerts | Create, edit, delete products and suppliers |
-| --- | --- | --- |
-| `manager` | yes | yes |
-| `staff` | yes | no |
-| none | no (401/403) | no |
+| Role      | View products, inventory, suppliers, reports, alerts | Create, edit, delete products and suppliers |
+| --------- | ---------------------------------------------------- | ------------------------------------------- |
+| `manager` | yes                                                  | yes                                         |
+| `staff`   | yes                                                  | no                                          |
+| none      | no (401/403)                                         | no                                          |
 
 The policies are in `backend/shared/DepiGb.Shared/AuthExtensions.cs` (`OperateInventory` allows manager or staff;
 `ManageRecords` allows manager only). Roles are read from the token's `realm_access.roles`, so they must be
@@ -552,11 +554,11 @@ Because `selfHeal` is on, manual `kubectl edit` changes to Argo-managed resource
 Installed by `make deploy-monitoring` (release `monitoring`, namespace `monitoring`, chart kube-prometheus-stack
 94.5.0, wrapper in `deploy/kubernetes/helm/monitoring`).
 
-| UI | URL | Login |
-| --- | --- | --- |
-| Grafana | `http://grafana.local` | `admin` and the generated password in Secret `monitoring-grafana` |
-| Prometheus | `http://prometheus.local` | Traefik BasicAuth, user `admin`, the password you chose in `make monitoring-basic-auth` |
-| Alertmanager | `http://alertmanager.local` | same BasicAuth as Prometheus |
+| UI           | URL                         | Login                                                                                   |
+| ------------ | --------------------------- | --------------------------------------------------------------------------------------- |
+| Grafana      | `http://grafana.local`      | `admin` and the generated password in Secret `monitoring-grafana`                       |
+| Prometheus   | `http://prometheus.local`   | Traefik BasicAuth, user `admin`, the password you chose in `make monitoring-basic-auth` |
+| Alertmanager | `http://alertmanager.local` | same BasicAuth as Prometheus                                                            |
 
 - **Dashboard:** `depi-gb-overview.json` under `deploy/kubernetes/helm/monitoring/dashboards/`, loaded by label `grafana_dashboard`.
 - **Alert rules** (`helm/monitoring/templates/alerts.yaml`): `PodCrashLooping` and `NodeNotReady`.
@@ -588,17 +590,17 @@ Facts verified in the repository and in use:
 
 ## 13. Operations and troubleshooting
 
-| Symptom | Check |
-| --- | --- |
-| `kubectl` says connection refused | Docker Desktop (and the kind container) is stopped; start it, the cluster comes back with its data |
-| A host name does not open | Hosts file entry missing, or Traefik is not reachable on port 80 (kind needs `deploy/kind/kind-config.yaml`; otherwise use `kubectl port-forward`) |
-| Keycloak admin console shows a 3rd-party iframe timeout | `KC_HOSTNAME` / `KEYCLOAK_ISSUER` do not match the URL you use; they must be identical to the browser URL |
-| Login works but pages are empty or 403 | The user has no `manager` or `staff` realm role, or the database is empty ([section 8](#8-database-seed-data)) |
-| Pods `CrashLoopBackOff` after a slow start | `kubectl -n <ns> describe pod` and the logs; RabbitMQ in particular needs generous probe timeouts on a small machine |
-| Jenkins pod stuck pending | `dockerhub-credentials` Secret missing in `infra` |
-| Jenkins build fails at push with 403 | The GitHub token's user has no write access to the repo |
-| Argo CD reverts your change | `selfHeal` is on; commit the change instead |
-| ArgoCD shows a ComparisonError | A manifest in the tracked paths has invalid YAML; run `make check-manifests` |
+| Symptom                                                 | Check                                                                                                                                              |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kubectl` says connection refused                       | Docker Desktop (and the kind container) is stopped; start it, the cluster comes back with its data                                                 |
+| A host name does not open                               | Hosts file entry missing, or Traefik is not reachable on port 80 (kind needs `deploy/kind/kind-config.yaml`; otherwise use `kubectl port-forward`) |
+| Keycloak admin console shows a 3rd-party iframe timeout | `KC_HOSTNAME` / `KEYCLOAK_ISSUER` do not match the URL you use; they must be identical to the browser URL                                          |
+| Login works but pages are empty or 403                  | The user has no `manager` or `staff` realm role, or the database is empty ([section 8](#8-database-seed-data))                                     |
+| Pods `CrashLoopBackOff` after a slow start              | `kubectl -n <ns> describe pod` and the logs; RabbitMQ in particular needs generous probe timeouts on a small machine                               |
+| Jenkins pod stuck pending                               | `dockerhub-credentials` Secret missing in `infra`                                                                                                  |
+| Jenkins build fails at push with 403                    | The GitHub token's user has no write access to the repo                                                                                            |
+| Argo CD reverts your change                             | `selfHeal` is on; commit the change instead                                                                                                        |
+| ArgoCD shows a ComparisonError                          | A manifest in the tracked paths has invalid YAML; run `make check-manifests`                                                                       |
 
 Useful commands:
 
