@@ -1,0 +1,53 @@
+# Argo CD tracks the application workloads only: the Deployments, Services, and
+# the application gateway Ingress. The Makefile deploys the same application
+# manifests directly; Argo CD is the optional, independent GitOps path installed
+# by `make deploy-argocd`.
+#
+# Namespaces, Secrets, both ConfigMaps, infrastructure Ingress (Keycloak,
+# RabbitMQ, Jenkins, Argo CD) and every Helm release stay with the Makefile,
+# Helm, or Ansible. They are deliberately not sources here.
+#
+# Apply this Application once, after the argocd namespace and the Argo CD Helm
+# release exist:
+#   kubectl apply -f deploy/argocd/application.yaml
+#
+# Argo CD reads the pushed `infra` branch. Jenkins commits application image
+# tags to that branch; it does not manage infrastructure.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: depi-gb
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/Omarioooo/depi_gb.git
+      targetRevision: infra
+      path: deploy/kubernetes/k8s/services
+      directory: { recurse: true }
+
+    - repoURL: https://github.com/Omarioooo/depi_gb.git
+      targetRevision: infra
+      path: deploy/kubernetes/k8s/gateway
+      directory: { recurse: true }
+
+    - repoURL: https://github.com/Omarioooo/depi_gb.git
+      targetRevision: infra
+      path: deploy/kubernetes/resources/ingress/services
+      directory: { recurse: true }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      # Namespaces stay Makefile-owned; Argo CD must not create or delete them.
+      - CreateNamespace=false
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

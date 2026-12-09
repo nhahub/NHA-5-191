@@ -1,0 +1,16 @@
+environment:
+  name: local
+
+network:
+  scheme: http
+  domain: local
+
+hosts:
+  app: app.local
+  keycloak: keycloak.local
+  jenkins: jenkins.localhost
+  rabbitmq: rabbitmq.localhost
+  argocd: argocd.localhost
+  grafana: grafana.local
+  prometheus: prometheus.local
+  alertmanager: alertmanager.local
